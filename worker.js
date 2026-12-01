@@ -524,7 +524,7 @@ ${desc ? `<meta property="og:description" content="${esc(desc)}">` : ""}
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 ${ld.map((x) => `<script type="application/ld+json">${JSON.stringify(x)}</script>`).join("")}
-<style>${CSS}</style>
+<style>${CSS}${CONSENT_CSS}</style>
 </head>
 <body>
 <nav class="nav"><div class="wrap">
@@ -538,8 +538,10 @@ ${body}
 <footer><div class="wrap">
   <div class="fnav"><strong>${SITE_NAME}</strong>${ORDER.map((k) => `<a href="${LEAGUES[k].slug}">${LEAGUES[k].short} Draft</a>`).join("")}<a href="/#calendar">Key dates</a><a href="/#checker">Eligibility checker</a></div>
   <div>An independent fan resource for players and parents. Not affiliated with, endorsed by or connected to the CHL, OHL, WHL, QMJHL, Hockey Canada or any team. All trademarks belong to their owners. Dates come from official league announcements and can change. Always confirm with the league before making plans.</div>
+  <div>${COOKIE_LINK}</div>
 </div></footer>
 ${client ? `<script>const D=${JSON.stringify(client)};${CLIENT_JS}</script>` : ""}
+${consentBar()}
 </body>
 </html>`;
 }
@@ -855,3 +857,31 @@ function ogImage(Y) {
 <rect x="80" y="470" width="300" height="70" rx="18" fill="#ff3b4e"/><text x="112" y="516" font-family="Inter,Arial" font-size="30" font-weight="800" fill="#fff">${SITE_NAME}</text>
 </svg>`;
 }
+
+// ---------- analytics (GA4, loads only after the visitor accepts) ----------
+const GA_ID = "G-HNLZ96SEYE";
+const GA_HOST = "juniordrafthub.com";
+const CONSENT_CSS = `.cc{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#1b1f24;color:#fff;font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:12px 16px;box-shadow:0 -2px 8px rgba(0,0,0,.2)}
+.cc[hidden]{display:none}.cc .in{max-width:960px;margin:0 auto;display:flex;gap:10px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.cc p{margin:0;flex:1 1 280px}.cc .b{display:flex;gap:10px}
+.cc button{font:inherit;font-weight:600;padding:8px 16px;border-radius:6px;border:2px solid #fff;background:#fff;color:#1b1f24;cursor:pointer;min-width:7em}
+.ccl{background:none;border:0;padding:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer}`;
+function consentBar() {
+  const js = `(function(){var ID=${JSON.stringify(GA_ID)},H=${JSON.stringify(GA_HOST)},K="ga-consent",bar=document.getElementById("cc"),on=false;
+if(location.hostname!==H)return;
+function get(){try{return localStorage.getItem(K)}catch(e){return null}}
+function put(v){try{localStorage.setItem(K,v)}catch(e){}}
+function load(){if(on)return;on=true;window["ga-disable-"+ID]=false;var g=document.createElement("script");g.async=true;g.src="https://www.googletagmanager.com/gtag/js?id="+ID;document.head.appendChild(g);var dl=window.dataLayer=window.dataLayer||[];var gt=window.gtag=function(){dl.push(arguments)};gt("js",new Date());gt("config",ID)}
+function drop(){window["ga-disable-"+ID]=true;document.cookie.split(";").forEach(function(c){var n=c.split("=")[0].trim();if(n.indexOf("_ga")===0){var x=n+"=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/";document.cookie=x;document.cookie=x+";domain=."+H}})}
+function choose(v){put(v);bar.hidden=true;if(v==="yes")load();else drop()}
+var v=get();if(v==="yes")load();else if(v!=="no")bar.hidden=false;
+document.getElementById("cc-yes").onclick=function(){choose("yes")};
+document.getElementById("cc-no").onclick=function(){choose("no")};
+var o=document.getElementById("cc-open");if(o)o.onclick=function(){bar.hidden=false};})();`;
+  return `<div class="cc" id="cc" role="region" aria-label="Cookies" hidden><div class="in">
+<p>We use Google Analytics cookies to count visits, only if you accept.</p>
+<div class="b"><button type="button" id="cc-yes">Accept</button><button type="button" id="cc-no">Decline</button></div>
+</div></div>
+<script>${js}</script>`;
+}
+const COOKIE_LINK = `<button type="button" class="ccl" id="cc-open">Cookie settings</button>`;
