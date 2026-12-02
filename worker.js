@@ -858,7 +858,10 @@ function ogImage(Y) {
 </svg>`;
 }
 
-// ---------- analytics (GA4, loads only after the visitor accepts) ----------
+// ---------- analytics (GA4, Google's advanced consent mode) ----------
+// On the live domain only, the tag loads on every page with every consent type denied (cookieless
+// pings, no cookies). Accept grants analytics_storage; Decline keeps it denied and clears _ga cookies.
+// Ad types stay denied (no ads). Stored-choice key v2 since 2 Dec 2026: earlier choices are asked again.
 const GA_ID = "G-HNLZ96SEYE";
 const GA_HOST = "juniordrafthub.com";
 const CONSENT_CSS = `.cc{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#1b1f24;color:#fff;font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:12px 16px;box-shadow:0 -2px 8px rgba(0,0,0,.2)}
@@ -867,19 +870,23 @@ const CONSENT_CSS = `.cc{position:fixed;left:0;right:0;bottom:0;z-index:50;backg
 .cc button{font:inherit;font-weight:600;padding:8px 16px;border-radius:6px;border:2px solid #fff;background:#fff;color:#1b1f24;cursor:pointer;min-width:7em}
 .ccl{background:none;border:0;padding:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer}`;
 function consentBar() {
-  const js = `(function(){var ID=${JSON.stringify(GA_ID)},H=${JSON.stringify(GA_HOST)},K="ga-consent",bar=document.getElementById("cc"),on=false;
+  const js = `(function(){var ID=${JSON.stringify(GA_ID)},H=${JSON.stringify(GA_HOST)},K="ga-consent-v2",bar=document.getElementById("cc");
 if(location.hostname!==H)return;
 function get(){try{return localStorage.getItem(K)}catch(e){return null}}
-function put(v){try{localStorage.setItem(K,v)}catch(e){}}
-function load(){if(on)return;on=true;window["ga-disable-"+ID]=false;var g=document.createElement("script");g.async=true;g.src="https://www.googletagmanager.com/gtag/js?id="+ID;document.head.appendChild(g);var dl=window.dataLayer=window.dataLayer||[];var gt=window.gtag=function(){dl.push(arguments)};gt("js",new Date());gt("config",ID)}
-function drop(){window["ga-disable-"+ID]=true;document.cookie.split(";").forEach(function(c){var n=c.split("=")[0].trim();if(n.indexOf("_ga")===0){var x=n+"=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/";document.cookie=x;document.cookie=x+";domain=."+H}})}
-function choose(v){put(v);bar.hidden=true;if(v==="yes")load();else drop()}
-var v=get();if(v==="yes")load();else if(v!=="no")bar.hidden=false;
+function put(v){try{localStorage.setItem(K,v);localStorage.removeItem("ga-consent")}catch(e){}}
+var dl=window.dataLayer=window.dataLayer||[];function gtag(){dl.push(arguments)}window.gtag=gtag;
+gtag("consent","default",{ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied",analytics_storage:"denied"});
+var v=get();if(v==="yes")gtag("consent","update",{analytics_storage:"granted"});
+gtag("js",new Date());gtag("config",ID);
+var g=document.createElement("script");g.async=true;g.src="https://www.googletagmanager.com/gtag/js?id="+ID;document.head.appendChild(g);
+function clear(){document.cookie.split(";").forEach(function(c){var n=c.split("=")[0].trim();if(n.indexOf("_ga")===0){var x=n+"=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/";document.cookie=x;document.cookie=x+";domain=."+H}})}
+function choose(c){put(c);bar.hidden=true;gtag("consent","update",{analytics_storage:c==="yes"?"granted":"denied"});if(c!=="yes")clear()}
+if(v!=="yes"&&v!=="no")bar.hidden=false;
 document.getElementById("cc-yes").onclick=function(){choose("yes")};
 document.getElementById("cc-no").onclick=function(){choose("no")};
 var o=document.getElementById("cc-open");if(o)o.onclick=function(){bar.hidden=false};})();`;
   return `<div class="cc" id="cc" role="region" aria-label="Cookies" hidden><div class="in">
-<p>We use Google Analytics cookies to count visits, only if you accept.</p>
+<p>We count visits with Google Analytics without cookies until you choose. Cookies are used only if you accept.</p>
 <div class="b"><button type="button" id="cc-yes">Accept</button><button type="button" id="cc-no">Decline</button></div>
 </div></div>
 <script>${js}</script>`;
