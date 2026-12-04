@@ -1,0 +1,7 @@
+{
+  // On GitHub, rename THIS file to: wrangler.jsonc
+  // "name" must match your Worker's name in the Cloudflare dashboard
+  "name": "junior-draft-hub",
+  "main": "juniordrafthub.com-worker.js",
+  "compatibility_date": "2026-11-01"
+}
